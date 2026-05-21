@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高新技术企业认定 · 申报自评工具</title>
+<style>
+  :root {
+    --blue: #3864A1; --blue-dark: #1B2A4A; --blue-light: #E8F0FE;
+    --orange: #F4772C; --orange-light: #FFF3E0;
+    --red: #E53E3E; --red-light: #FFF5F5;
+    --green: #16A34A; --green-light: #F0FFF4;
+    --white: #FFFFFF; --gray-50: #F8FAFC; --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0; --gray-300: #CBD5E1; --gray-400: #94A3B8;
+    --gray-600: #475569; --gray-700: #334155; --gray-800: #1E293B;
+    --radius: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--gray-50); color: var(--gray-800); line-height: 1.6;
+  }
+  .header {
+    background: var(--blue-dark); color: var(--white);
+    padding: 40px 0 30px; text-align: center; border-bottom: 4px solid var(--orange);
+  }
+  .header h1 { font-size: 28px; margin-bottom: 8px; }
+  .header p { font-size: 15px; color: #AABBCC; }
+  .container { max-width: 800px; margin: -20px auto 40px; position: relative; z-index: 1; }
+
+  /* Progress */
+  .progress-bar {
+    background: var(--white); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-fill { flex: 1; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+  .progress-fill-inner { height: 100%; background: var(--blue); border-radius: 3px; transition: width 0.4s; }
+  .progress-text { font-size: 13px; color: var(--gray-600); white-space: nowrap; }
+
+  /* Section */
+  .section {
+    background: var(--white); border-radius: var(--radius);
+    padding: 22px 26px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--blue); transition: box-shadow 0.2s;
+  }
+  .section:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .section-title {
+    font-size: 17px; font-weight: 700; color: var(--blue);
+    margin-bottom: 2px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon {
+    width: 30px; height: 30px; background: var(--blue);
+    color: var(--white); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; flex-shrink: 0;
+  }
+  .section-desc {
+    font-size: 12px; color: var(--gray-400);
+    margin-bottom: 14px; padding-left: 40px;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; padding-left: 40px; }
+  .form-group:last-child { margin-bottom: 2px; }
+  .form-label {
+    display: block; font-size: 14px; font-weight: 600;
+    color: var(--gray-700); margin-bottom: 5px;
+  }
+  .form-label .score-tag {
+    font-size: 11px; font-weight: 400; color: var(--gray-400);
+    background: var(--gray-100); padding: 1px 8px; border-radius: 10px;
+    margin-left: 6px;
+  }
+  .form-hint { font-size: 11px; color: var(--gray-400); font-weight: 400; margin-left: 2px; }
+  .form-note { font-size: 12px; color: var(--orange); margin-top: 4px; padding-left: 40px; }
+  input[type="number"], input[type="text"], select {
+    width: 100%; max-width: 360px; padding: 10px 14px; font-size: 14px;
+    border: 1.5px solid var(--gray-300); border-radius: var(--radius);
+    background: var(--white); color: var(--gray-800);
+    outline: none; transition: border-color 0.2s; font-family: inherit;
+  }
+  input:focus, select:focus {
+    border-color: var(--blue); box-shadow: 0 0 0 3px rgba(56,100,161,0.1);
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%2394A3B8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 36px; cursor: pointer;
+  }
+  .input-row { display: flex; gap: 8px; align-items: center; max-width: 360px; }
+  .input-row input { flex: 1; min-width: 0; }
+  .input-row span { color: var(--gray-400); flex-shrink: 0; }
+  .triple-inputs { display: flex; gap: 6px; max-width: 360px; }
+  .triple-inputs input { flex: 1; min-width: 0; }
+  .check-row { display: flex; flex-direction: column; gap: 6px; max-width: 400px; }
+  .check-row label {
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+    cursor: pointer; padding: 5px 0;
+  }
+  .check-row input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: var(--blue); flex-shrink: 0;
+  }
+  .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .radio-group label {
+    display: flex; align-items: center; gap: 6px; font-size: 13px;
+    cursor: pointer; padding: 7px 14px;
+    border: 1.5px solid var(--gray-300); border-radius: var(--radius);
+    transition: all 0.2s;
+  }
+  .radio-group label:hover { border-color: var(--blue); background: var(--blue-light); }
+  .radio-group input[type="radio"] { accent-color: var(--blue); }
+  .radio-group label:has(input:checked) { border-color: var(--blue); background: var(--blue-light); }
+
+  /* Status */
+  .status-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; margin-top: 3px;
+  }
+  .status-pass { background: var(--green-light); color: var(--green); }
+  .status-fail { background: var(--red-light); color: var(--red); }
+  .status-warn { background: var(--orange-light); color: var(--orange); }
+  .inline-stat { font-size: 13px; color: var(--gray-600); margin-top: 4px; }
+
+  /* Score display */
+  .score-inline {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 6px; font-size: 20px; font-weight: 700; color: var(--blue);
+  }
+
+  /* Result panel */
+  .result-panel {
+    background: var(--white); border-radius: var(--radius);
+    padding: 28px; margin-top: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none;
+  }
+  .result-panel.show { display: block; }
+  .result-header { text-align: center; margin-bottom: 20px; }
+  .result-verdict { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+  .result-summary { font-size: 15px; color: var(--gray-600); }
+  .result-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .result-card { padding: 14px; border-radius: var(--radius); text-align: center; }
+  .result-card.pass { background: var(--green-light); border: 1px solid var(--green); }
+  .result-card.fail { background: var(--red-light); border: 1px solid var(--red); }
+  .result-card.warn { background: var(--orange-light); border: 1px solid var(--orange); }
+  .result-card .card-title { font-size: 11px; color: var(--gray-600); margin-bottom: 2px; }
+  .result-card .card-value { font-size: 22px; font-weight: 700; }
+  .result-card .card-sub { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+
+  /* Warning box */
+  .warn-box {
+    background: var(--red-light); border: 1px solid var(--red);
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px;
+    font-size: 13px; display: none;
+  }
+  .warn-box.show { display: block; }
+  .warn-box .warn-title { font-weight: 600; color: var(--red); margin-bottom: 6px; }
+  .warn-box .warn-item { color: #a8071a; margin: 2px 0; padding-left: 12px; }
+
+  /* Table */
+  .data-table {
+    width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px;
+    max-width: 500px;
+  }
+  .data-table th {
+    background: var(--gray-100); text-align: left;
+    padding: 8px 10px; font-weight: 600; font-size: 12px;
+    color: var(--gray-600); border-bottom: 1px solid var(--gray-200);
+  }
+  .data-table td {
+    padding: 8px 10px; border-bottom: 1px solid var(--gray-100);
+  }
+  .data-table .highlight { font-weight: 700; color: var(--blue); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; font-size: 14px; font-weight: 600;
+    border: none; border-radius: var(--radius); cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .btn-primary { background: var(--blue); color: var(--white); }
+  .btn-primary:hover { background: #2A5085; }
+  .btn-outline { background: var(--white); color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-outline:hover { background: var(--blue-light); }
+  .btn-warn { background: var(--orange); color: var(--white); }
+  .btn-warn:hover { background: #E0651A; }
+  .btn-gray {
+    background: var(--white); color: var(--gray-600);
+    border: 1.5px solid var(--gray-300);
+  }
+  .btn-gray:hover { background: var(--gray-100); }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 24px 16px 28px; color: var(--gray-400);
+    font-size: 12px; line-height: 1.8;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { max-width: 100%; padding: 0 10px; }
+    .form-group { padding-left: 10px; }
+    .section-desc { padding-left: 10px; }
+    input[type="number"], input[type="text"], select { max-width: 100%; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 高新技术企业认定 · 申报自评工具</h1>
+  <p>基于《高新技术企业认定管理工作指引》2016版 · 逐项填写，自动出分</p>
+</div>
+
+<div class="container">
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <span class="progress-text">完成度</span>
+    <div class="progress-fill"><div class="progress-fill-inner" id="pf" style="width:0%"></div></div>
+    <span class="progress-text" id="pl">0/6 模块完成</span>
+  </div>
+
+  <!-- 预警 -->
+  <div class="warn-box" id="warnBox">
+    <div class="warn-title">⚠ 必备条件预警</div>
+    <div id="warnContent"></div>
+  </div>
+
+  <!-- ★ Section 1: 必备条件 -->
+  <div class="section">
+    <div class="section-title"><span class="icon">1</span>必备条件检查 <span class="score-tag">必须全部满足</span></div>
+    <div class="section-desc">以下四项任一不满足，均不具备申报资格</div>
+
+    <div class="form-group">
+      <label class="form-label">1.1 高新技术领域</label>
+      <select id="field1" onchange="onField1Change()" style="margin-bottom:4px;"><option value="">-- 一级领域 --</option></select>
+      <select id="field2" onchange="onField2Change()" style="margin-bottom:4px;"><option value="">-- 二级领域 --</option></select>
+      <select id="field3" onchange="onField3Change()"><option value="">-- 三级领域 --</option></select>
+      <div id="fieldStatus" style="margin-top:3px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">1.2 高新收入占总收入比例 <span class="form-hint">（阈值 ≥ 60%）</span></label>
+      <div class="input-row">
+        <input type="number" id="hiIncome" placeholder="高新收入（万元）" oninput="updateAll()">
+        <span>/</span>
+        <input type="number" id="totalIncome" placeholder="总收入（万元）" oninput="updateAll()">
+      </div>
+      <div id="hiIncomeStatus" style="margin-top:3px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">1.3 研发费用占比 <span class="form-hint">（按收入档: ≤5000万→5% | 5000-2亿→4% | >2亿→3%）</span></label>
+      <div class="triple-inputs">
+        <input type="number" id="rd1" placeholder="第1年" oninput="updateAll()">
+        <input type="number" id="rd2" placeholder="第2年" oninput="updateAll()">
+        <input type="number" id="rd3" placeholder="第3年" oninput="updateAll()">
+        <span style="font-size:12px;color:var(--gray-400);">万元</span>
+      </div>
+      <div id="rdStatus" style="margin-top:3px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">1.4 科技人员占比 <span class="form-hint">（阈值 ≥ 10%）</span></label>
+      <div class="input-row">
+        <input type="number" id="rdStaff" placeholder="科技人员数" oninput="updateAll()">
+        <span>/</span>
+        <input type="number" id="totalStaff" placeholder="职工总数" oninput="updateAll()">
+      </div>
+      <div id="rdStaffStatus" style="margin-top:3px;"></div>
+    </div>
+  </div>
+
+  <!-- ★ Section 2: 知识产权（30分） -->
+  <div class="section">
+    <div class="section-title"><span class="icon">2</span>知识产权 <span class="score-tag">满分 30</span></div>
+    <div class="section-desc">Ⅰ类（发明/植物新品种/国家级农作物/新药/集成电路布图设计等）；Ⅱ类（实用新型/外观设计/软著等）</div>
+
+    <div class="form-group">
+      <label class="form-label">知识产权数量</label>
+      <div class="input-row">
+        <div style="flex:1"><div class="form-hint">Ⅰ类（件）</div><input type="number" id="ip1" value="0" min="0" oninput="updateAll()"></div>
+        <div style="flex:1"><div class="form-hint">Ⅱ类（件）</div><input type="number" id="ip2" value="0" min="0" oninput="updateAll()"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">知识产权获得方式</label>
+      <div class="radio-group">
+        <label><input type="radio" name="ipSource" value="self" checked onchange="updateAll()">自主研发 (6分)</label>
+        <label><input type="radio" name="ipSource" value="transfer" onchange="updateAll()">受让/并购 (2分)</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">技术先进程度</label>
+      <select id="ipAdvance" onchange="updateAll()">
+        <option value="8">高 (8分)</option>
+        <option value="5">较高 (5分)</option>
+        <option value="3" selected>一般 (3分)</option>
+        <option value="1">较低 (1分)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">对产品（服务）核心支持作用</label>
+      <select id="ipCore" onchange="updateAll()">
+        <option value="8">强 (8分)</option>
+        <option value="5" selected>较强 (5分)</option>
+        <option value="3">一般 (3分)</option>
+        <option value="1">弱 (1分)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="score-inline">知识产权得分：<span id="ipScore">0</span>/30 分</div>
+      <div class="form-note" id="ipNote"></div>
+    </div>
+  </div>
+
+  <!-- ★ Section 3: 成果转化（30分） -->
+  <div class="section">
+    <div class="section-title"><span class="icon">3</span>科技成果转化 <span class="score-tag">满分 30</span></div>
+    <div class="section-desc">近三年各年转化项数（产品/服务/样品/样机/工艺等），年均≥5项即满分</div>
+
+    <div class="form-group">
+      <label class="form-label">近三年各年转化项数</label>
+      <div class="triple-inputs">
+        <input type="number" id="tr1" value="0" min="0" placeholder="第1年" oninput="updateAll()">
+        <input type="number" id="tr2" value="0" min="0" placeholder="第2年" oninput="updateAll()">
+        <input type="number" id="tr3" value="0" min="0" placeholder="第3年" oninput="updateAll()">
+        <span style="font-size:12px;color:var(--gray-400);">项</span>
+      </div>
+      <div class="inline-stat" id="trAvg"></div>
+    </div>
+
+    <div class="form-group">
+      <div class="score-inline">成果转化得分：<span id="trScore">0</span>/30 分</div>
+    </div>
+  </div>
+
+  <!-- ★ Section 4: 研发管理（20分） -->
+  <div class="section">
+    <div class="section-title"><span class="icon">4</span>研发组织管理 <span class="score-tag">满分 20</span></div>
+    <div class="section-desc">四项各 5 分，勾选即得分</div>
+
+    <div class="form-group">
+      <div class="check-row">
+        <label><input type="checkbox" id="mg1" onchange="updateAll()"> 制定了企业研究开发的组织管理制度，建立研发投入核算体系</label>
+        <label><input type="checkbox" id="mg2" onchange="updateAll()"> 设立内部科学技术研究开发机构，具备相应科研条件</label>
+        <label><input type="checkbox" id="mg3" onchange="updateAll()"> 与国内外研究开发机构开展多种形式产学研合作</label>
+        <label><input type="checkbox" id="mg4" onchange="updateAll()"> 建立科技成果转化组织实施与激励奖励制度、人才绩效考核与培训制度</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="score-inline">研发管理得分：<span id="mgScore">0</span>/20 分</div>
+    </div>
+  </div>
+
+  <!-- ★ Section 5: 成长性（20分） -->
+  <div class="section">
+    <div class="section-title"><span class="icon">5</span>企业成长性 <span class="score-tag">满分 20 · 净资产 10 + 销售收入 10</span></div>
+    <div class="section-desc">增长率 = [(第3年-第2年)/第2年 + (第2年-第1年)/第1年] ÷ 2 ；≤0% 均得 0 分</div>
+
+    <div class="form-group">
+      <label class="form-label">近三年净资产（万元）</label>
+      <div class="triple-inputs">
+        <input type="number" id="na1" placeholder="第1年" oninput="updateAll()">
+        <input type="number" id="na2" placeholder="第2年" oninput="updateAll()">
+        <input type="number" id="na3" placeholder="第3年" oninput="updateAll()">
+      </div>
+      <div class="inline-stat" id="naGrowth"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">近三年销售收入（万元）</label>
+      <div class="triple-inputs">
+        <input type="number" id="sr1" placeholder="第1年" oninput="updateAll()">
+        <input type="number" id="sr2" placeholder="第2年" oninput="updateAll()">
+        <input type="number" id="sr3" placeholder="第3年" oninput="updateAll()">
+      </div>
+      <div class="inline-stat" id="srGrowth"></div>
+    </div>
+
+    <div class="form-group">
+      <div class="score-inline">成长性得分：<span id="grScore">0</span>/20 分</div>
+    </div>
+  </div>
+
+  <!-- ★ 成长性倒推表 -->
+  <div class="section" style="border-left-color: var(--orange);">
+    <div class="section-title" style="color: var(--orange);"><span class="icon" style="background:var(--orange);">📊</span>成长性倒推表</div>
+    <div class="section-desc">输入前两年数据后自动计算各分数档需要的第3年目标值 · 可截图发给企业</div>
+    <table class="data-table" style="max-width:600px;">
+      <thead>
+        <tr><th>目标得分</th><th>增长率</th><th>第3年净资产需达</th><th>第3年销售收入需达</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>9-10分</td><td>≥ 35%</td><td id="rNa10" style="color:var(--green);">--</td><td id="rSr10" style="color:var(--green);">--</td></tr>
+        <tr><td>7-8分</td><td>≥ 25%</td><td id="rNa8">--</td><td id="rSr8">--</td></tr>
+        <tr><td>5-6分</td><td>≥ 15%</td><td id="rNa6">--</td><td id="rSr6">--</td></tr>
+        <tr><td>3-4分</td><td>≥ 5%</td><td id="rNa4">--</td><td id="rSr4">--</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:10px;color:var(--gray-400);margin-top:8px;">公式：第3年目标 = 第2年 × (2 + 2×增长率 − 第2年÷第1年)  ·  增长率≤0则该项0分</p>
+  </div>
+
+  <!-- ★ Result Panel -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-header">
+      <div class="result-verdict" id="resultVerdict">--</div>
+      <div class="result-summary" id="resultSummary"></div>
+    </div>
+    <div class="result-grid" id="resultGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="scrollToTop()">重新审核</button>
+      <button class="btn btn-outline" onclick="saveScheme()">💾 保存方案</button>
+    </div>
+  </div>
+
+  <!-- ★ 方案管理 -->
+  <div class="section" style="border-left-color: var(--gray-600);">
+    <div class="section-title" style="color: var(--gray-600);"><span class="icon" style="background:var(--gray-600);">💾</span>方案管理</div>
+    <div class="section-desc">保存当前评估数据到浏览器 localStorage，支持多客户管理</div>
+    <div class="form-group">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="schemeSelect" onchange="loadScheme()" style="flex:1;min-width:160px;">
+          <option value="">-- 选择已保存方案 --</option>
+        </select>
+        <input type="text" id="schemeName" placeholder="方案名称（如：新每创-2026）" style="flex:1;min-width:140px;">
+        <button class="btn btn-primary" onclick="saveScheme()">保存</button>
+        <button class="btn btn-gray" onclick="deleteScheme()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    苏州新每创科技服务有限公司 | 助企财政补贴顾问 | 科技 · 工信 · 商务 · 人社 · 文体旅 · 发改 · 市监<br>
+    公司地址：苏州工业园区大衍路8号中欧校友总部大厦1幢2012室 &nbsp; 电话：0512-66052028 &nbsp; 18020275753（微信）
+  </div>
+</div>
+
+<script>
+// ==================== 高新技术领域 ====================
+const fieldTree = {
+  "电子信息":{"软件":["基础软件","嵌入式软件","计算机辅助设计与辅助工程管理软件","中文及多语种处理软件","图形图像软件","地理信息系统软件","电子商务软件","电子政务软件","企业管理软件","物联网应用软件","云计算与大数据软件"],"微电子技术":["集成电路设计技术","集成电路封装与测试技术","半导体分立器件制造技术"],"计算机产品及网络":["新型计算机及信息终端设备","新型计算机网络设备","新型计算机外围设备"],"通信技术":["通信网络技术","光传输系统技术","移动通信系统技术","宽带无线通信技术"],"广播电视技术":["数字广播电视技术","广播电视测量与监控技术"],"新型电子元器件":["半导体发光器件","片式元器件","敏感元器件与传感器","新型显示器件"],"信息安全技术":["密码技术","认证授权技术","系统与网络安全技术","安全保密技术"],"智能交通技术":["交通控制与管理技术","交通基础信息采集与处理技术","交通运输安全监管技术"]},
+  "生物与新医药":{"医药生物技术":["新型疫苗","基因工程药物","单克隆抗体与基因工程抗体","重组蛋白质药物"],"中药天然药物":["中药资源可持续利用","中药新品种开发","中药质量控制技术"],"化学药":["化学药合成工艺","药物制剂技术","药物分析技术"],"医疗仪器设备":["医学影像诊断设备","临床检验分析仪器","植入式医疗器械"],"生物医学材料":["生物可降解材料","组织工程材料","生物相容性表面处理技术"]},
+  "航空航天":{"航空技术":["飞行器设计与制造技术","飞行器动力技术","飞行控制与导航技术","航空电子与机载设备技术"],"航天技术":["卫星设计与制造技术","运载火箭设计与制造技术","航天测控技术","卫星通信与导航应用技术"]},
+  "新材料":{"金属材料":["高性能钢铁材料","有色金属新材料","金属复合材料"],"无机非金属材料":["结构陶瓷材料","功能陶瓷材料","新型建筑材料"],"高分子材料":["工程塑料","特种橡胶","功能性高分子膜材料"],"复合材料":["树脂基复合材料","金属基复合材料","陶瓷基复合材料"],"精细化学品":["电子化学品","新型催化剂","新型助剂"]},
+  "高技术服务":{"研发与设计服务":["研发外包服务","工业设计服务","检验检测认证服务"],"信息技术服务":["云计算服务","大数据服务","物联网应用服务","集成电路设计服务"],"知识产权服务":["知识产权代理服务","知识产权法律服务","知识产权信息服务"],"科技咨询服务":["科技评估服务","技术转移服务","科技普及与推广服务"]},
+  "新能源与节能":{"新能源":["太阳能技术","风能技术","生物质能技术","地热能技术","氢能技术"],"高效节能":["工业节能技术","建筑节能技术","交通节能技术","能源管理系统技术"]},
+  "资源与环境":{"水污染控制技术":["工业废水处理技术","城镇污水处理技术","水体生态修复技术"],"大气污染控制技术":["工业烟气治理技术","机动车尾气净化技术","室内空气净化技术"],"固体废弃物处置技术":["生活垃圾处置技术","工业固废资源化技术","危险废物安全处置技术"],"生态环境监测技术":["环境质量监测技术","污染源在线监测技术","生态遥感监测技术"]},
+  "先进制造与自动化":{"先进制造工艺与装备":["高档数控装备与数控加工技术","工业机器人及自动化控制技术","增材制造技术","激光制造技术"],"新型机械":["智能仪器仪表","高性能流体机械","高性能传动系统"],"电力系统与设备":["智能电网技术","新能源并网技术","高效节能电机"],"汽车及轨道车辆":["新能源汽车技术","智能网联汽车技术","轨道交通车辆关键技术"],"高技术船舶与海洋工程装备":["高技术船舶设计制造技术","海洋工程装备设计制造技术"],"传统文化产业改造技术":["印刷技术升级","轻工纺织技术改造"]}
+};
+
+// ==================== 初始化 ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initFields();
+  updateSchemeList();
+  loadAutoSave();
+  updateAll();
+});
+
+function initFields() {
+  const f1 = document.getElementById('field1');
+  f1.innerHTML = '<option value="">-- 一级领域 --</option>';
+  for (const key of Object.keys(fieldTree)) {
+    const opt = document.createElement('option');
+    opt.value = key; opt.textContent = key;
+    f1.appendChild(opt);
+  }
+}
+
+function onField1Change() {
+  const f1 = document.getElementById('field1').value;
+  const f2 = document.getElementById('field2');
+  const f3 = document.getElementById('field3');
+  f2.innerHTML = '<option value="">-- 二级领域 --</option>';
+  f3.innerHTML = '<option value="">-- 三级领域 --</option>';
+  if (f1 && fieldTree[f1]) {
+    for (const key of Object.keys(fieldTree[f1])) {
+      const opt = document.createElement('option');
+      opt.value = key; opt.textContent = key;
+      f2.appendChild(opt);
+    }
+  }
+  updateAll();
+}
+
+function onField2Change() {
+  const f1 = document.getElementById('field1').value;
+  const f2 = document.getElementById('field2').value;
+  const f3 = document.getElementById('field3');
+  f3.innerHTML = '<option value="">-- 三级领域 --</option>';
+  if (f1 && f2 && fieldTree[f1] && fieldTree[f1][f2]) {
+    for (const item of fieldTree[f1][f2]) {
+      const opt = document.createElement('option');
+      opt.value = item; opt.textContent = item;
+      f3.appendChild(opt);
+    }
+  }
+  updateAll();
+}
+
+function onField3Change() { updateAll(); }
+
+// ==================== 主更新函数 ====================
+function updateAll() {
+  checkThresholds();
+  calcScores();
+  calcRevTable();
+  updateProgress();
+  autoSave();
+}
+
+// ==================== 必备条件检查 ====================
+function checkThresholds() {
+  const f3 = document.getElementById('field3').value;
+  const hi = parseFloat(document.getElementById('hiIncome').value) || 0;
+  const ti = parseFloat(document.getElementById('totalIncome').value) || 0;
+  const rd1 = parseFloat(document.getElementById('rd1').value) || 0;
+  const rd2 = parseFloat(document.getElementById('rd2').value) || 0;
+  const rd3 = parseFloat(document.getElementById('rd3').value) || 0;
+  const rds = parseFloat(document.getElementById('rdStaff').value) || 0;
+  const ts = parseFloat(document.getElementById('totalStaff').value) || 0;
+  const sr1 = parseFloat(document.getElementById('sr1').value) || 0;
+  const sr2 = parseFloat(document.getElementById('sr2').value) || 0;
+  const sr3 = parseFloat(document.getElementById('sr3').value) || 0;
+
+  let passCount = 0;
+  let warnings = [];
+
+  // 1. 高新领域
+  const fieldOk = (f3 && f3 !== '');
+  document.getElementById('fieldStatus').innerHTML = fieldOk
+    ? '<span class="status-badge status-pass">✓ 已匹配</span>'
+    : '<span class="status-badge status-fail">✗ 请选择完整三级领域</span>';
+  if (fieldOk) passCount++; else warnings.push('高新领域未选择完整三级分类');
+
+  // 2. 高新收入
+  let hiOk = false;
+  if (ti > 0 && hi >= 0) {
+    const hiRatio = hi / ti * 100;
+    document.getElementById('hiIncomeStatus').innerHTML =
+      hiRatio >= 60
+        ? '<span class="status-badge status-pass">✓ '+hiRatio.toFixed(1)+'% (阈值≥60%)</span>'
+        : '<span class="status-badge status-fail">✗ '+hiRatio.toFixed(1)+'% (阈值≥60%)</span>';
+    hiOk = hiRatio >= 60;
+    if (!hiOk) warnings.push('高新收入占比 '+hiRatio.toFixed(1)+'%，不足 60%');
+  } else {
+    document.getElementById('hiIncomeStatus').innerHTML = '<span style="color:var(--gray-400);font-size:12px;">请输入数据</span>';
+  }
+  if (ti > 0 && hiOk) passCount++;
+
+  // 3. 研发费用
+  let rdOk = false;
+  const rdTotal = rd1 + rd2 + rd3;
+  const srTotal = sr1 + sr2 + sr3;
+  let rdThreshold = 5;
+  if (sr3 > 20000) rdThreshold = 3;
+  else if (sr3 > 5000) rdThreshold = 4;
+
+  if (sr3 > 0 && rdTotal > 0) {
+    const rdRatio = rdTotal / srTotal * 100;
+    document.getElementById('rdStatus').innerHTML =
+      rdRatio >= rdThreshold
+        ? '<span class="status-badge status-pass">✓ '+rdRatio.toFixed(1)+'% (阈值≥'+rdThreshold+'%，收入档：'+sr3.toFixed(0)+'万)</span>'
+        : '<span class="status-badge status-fail">✗ '+rdRatio.toFixed(1)+'% (阈值≥'+rdThreshold+'%，收入档：'+sr3.toFixed(0)+'万)</span>';
+    rdOk = rdRatio >= rdThreshold;
+    if (!rdOk) warnings.push('研发费用占比 '+rdRatio.toFixed(1)+'%，不满足 '+rdThreshold+'% 阈值');
+  } else {
+    document.getElementById('rdStatus').innerHTML = '<span style="color:var(--gray-400);font-size:12px;">请输入近三年数据</span>';
+  }
+  if (sr3 > 0 && rdOk) passCount++;
+
+  // 4. 科技人员
+  let staffOk = false;
+  if (ts > 0 && rds >= 0) {
+    const staffRatio = rds / ts * 100;
+    document.getElementById('rdStaffStatus').innerHTML =
+      staffRatio >= 10
+        ? '<span class="status-badge status-pass">✓ '+staffRatio.toFixed(1)+'% (阈值≥10%)</span>'
+        : '<span class="status-badge status-fail">✗ '+staffRatio.toFixed(1)+'% (阈值≥10%)</span>';
+    staffOk = staffRatio >= 10;
+    if (!staffOk) warnings.push('科技人员占比 '+staffRatio.toFixed(1)+'%，不足 10%');
+  } else {
+    document.getElementById('rdStaffStatus').innerHTML = '<span style="color:var(--gray-400);font-size:12px;">请输入数据</span>';
+  }
+  if (ts > 0 && staffOk) passCount++;
+
+  // 预警框
+  const wb = document.getElementById('warnBox');
+  const wc = document.getElementById('warnContent');
+  if (warnings.length > 0) {
+    wb.classList.add('show');
+    wc.innerHTML = warnings.map(w => '<div class="warn-item">▸ '+w+'</div>').join('');
+  } else if (passCount === 4) {
+    wb.classList.add('show');
+    wb.style.background = 'var(--green-light)';
+    wb.style.border = '1px solid var(--green)';
+    wb.querySelector('.warn-title').innerHTML = '✅ 必备条件全部达标';
+    wb.querySelector('.warn-title').style.color = 'var(--green)';
+    wc.innerHTML = '<span style="color:var(--green);">四项硬门槛均已满足，具备申报资格</span>';
+  } else {
+    wb.classList.remove('show');
+    wb.style.background = 'var(--red-light)';
+    wb.style.border = '1px solid var(--red)';
+    wb.querySelector('.warn-title').innerHTML = '⚠ 必备条件预警';
+    wb.querySelector('.warn-title').style.color = 'var(--red)';
+  }
+}
+
+// ==================== 评分计算 ====================
+function growthToScore(g) {
+  if (g >= 0.35) return 10;
+  if (g >= 0.25) return 7.5;
+  if (g >= 0.15) return 5.5;
+  if (g >= 0.05) return 3.5;
+  if (g > 0) return 1.5;
+  return 0;
+}
+
+function calcScores() {
+  // IP
+  const ip1 = parseInt(document.getElementById('ip1').value) || 0;
+  const ip2 = parseInt(document.getElementById('ip2').value) || 0;
+  const sourceVal = document.querySelector('input[name="ipSource"]:checked').value;
+  const advance = parseInt(document.getElementById('ipAdvance').value);
+  const core = parseInt(document.getElementById('ipCore').value);
+
+  let qtyScore = 0;
+  if (ip1 >= 1 && ip2 >= 10) qtyScore = 8;
+  else if (ip1 >= 1 && ip2 >= 5) qtyScore = 6;
+  else if (ip1 === 0 && ip2 >= 10) qtyScore = 5;
+  else if (ip1 >= 1 && ip2 < 5) qtyScore = 4;
+  else if (ip1 === 0 && ip2 >= 5) qtyScore = 3;
+  else if (ip1 === 0 && ip2 > 0) qtyScore = 1;
+  const sourceScore = sourceVal === 'self' ? 6 : 2;
+  const ipTotal = advance + core + qtyScore + sourceScore;
+  document.getElementById('ipScore').textContent = ipTotal;
+
+  const ipNote = document.getElementById('ipNote');
+  if (ip1 === 0 && ip2 >= 5) {
+    ipNote.textContent = '⚠ 缺少Ⅰ类知识产权（发明专利等），数量项封顶5分。建议布局授权发明，可额外提升6分以上';
+  } else if (ipTotal <= 15) {
+    ipNote.textContent = '⚠ 知识产权得分偏低，建议增加发明专利或提升软著数量';
+  } else {
+    ipNote.textContent = '';
+  }
+
+  // 成果转化
+  const t1 = parseInt(document.getElementById('tr1').value) || 0;
+  const t2 = parseInt(document.getElementById('tr2').value) || 0;
+  const t3 = parseInt(document.getElementById('tr3').value) || 0;
+  const trTotal = t1 + t2 + t3;
+  const trAvg = trTotal / 3;
+  document.getElementById('trAvg').textContent = '近三年累计 '+trTotal+' 项 · 年均 '+trAvg.toFixed(1)+' 项';
+  let trScore = 0;
+  if (trAvg >= 5) trScore = 28;
+  else if (trAvg >= 4) trScore = 22;
+  else if (trAvg >= 3) trScore = 16;
+  else if (trAvg >= 2) trScore = 10;
+  else if (trAvg >= 1) trScore = 4;
+  document.getElementById('trScore').textContent = trScore;
+
+  // 研发管理
+  let mgScore = 0;
+  if (document.getElementById('mg1').checked) mgScore += 5;
+  if (document.getElementById('mg2').checked) mgScore += 5;
+  if (document.getElementById('mg3').checked) mgScore += 5;
+  if (document.getElementById('mg4').checked) mgScore += 5;
+  document.getElementById('mgScore').textContent = mgScore;
+
+  // 成长性
+  const na1 = parseFloat(document.getElementById('na1').value);
+  const na2 = parseFloat(document.getElementById('na2').value);
+  const na3 = parseFloat(document.getElementById('na3').value);
+  const sr1 = parseFloat(document.getElementById('sr1').value);
+  const sr2 = parseFloat(document.getElementById('sr2').value);
+  const sr3 = parseFloat(document.getElementById('sr3').value);
+
+  let naScore = 0, srScoreVal = 0;
+  if (na1 && na2 && na3 && na1 > 0 && na2 > 0) {
+    const naG = ((na3-na2)/na2 + (na2-na1)/na1) / 2;
+    naScore = growthToScore(naG);
+    document.getElementById('naGrowth').textContent = '净资产增长率：'+(naG*100).toFixed(2)+'% → 得分 '+naScore+'/10';
+    document.getElementById('naGrowth').style.color = naScore > 0 ? 'var(--green)' : 'var(--red)';
+  } else {
+    document.getElementById('naGrowth').textContent = '';
+  }
+  if (sr1 && sr2 && sr3 && sr1 > 0 && sr2 > 0) {
+    const srG = ((sr3-sr2)/sr2 + (sr2-sr1)/sr1) / 2;
+    srScoreVal = growthToScore(srG);
+    document.getElementById('srGrowth').textContent = '销售收入增长率：'+(srG*100).toFixed(2)+'% → 得分 '+srScoreVal+'/10';
+    document.getElementById('srGrowth').style.color = srScoreVal > 0 ? 'var(--green)' : 'var(--red)';
+  } else {
+    document.getElementById('srGrowth').textContent = '';
+  }
+  const grScore = naScore + srScoreVal;
+  document.getElementById('grScore').textContent = grScore;
+
+  // 总分 + 结果面板
+  const total = ipTotal + trScore + mgScore + grScore;
+  showResult(total, ipTotal, trScore, mgScore, grScore);
+}
+
+function showResult(total, ip, tr, mg, gr) {
+  const panel = document.getElementById('resultPanel');
+  const verdict = document.getElementById('resultVerdict');
+  const summary = document.getElementById('resultSummary');
+  const grid = document.getElementById('resultGrid');
+
+  if (total === 0 && ip === 0 && tr === 0 && mg === 0 && gr === 0) {
+    panel.classList.remove('show');
+    return;
+  }
+  panel.classList.add('show');
+
+  if (total >= 71) {
+    verdict.textContent = '🎉 预估达标';
+    verdict.style.color = 'var(--green)';
+    summary.textContent = '总分 ' + total + ' 分 · 合格线 71 分 · 建议尽快准备申报材料';
+  } else if (total >= 60) {
+    verdict.textContent = '⚠ 边缘状态';
+    verdict.style.color = 'var(--orange)';
+    summary.textContent = '总分 ' + total + ' 分 · 距合格线差 ' + (71-total) + ' 分 · 有优化空间';
+  } else {
+    verdict.textContent = '❌ 预估不通过';
+    verdict.style.color = 'var(--red)';
+    summary.textContent = '总分 ' + total + ' 分 · 距合格线差 ' + (71-total) + ' 分 · 需重点补短板';
+  }
+
+  const items = [
+    {label:'知识产权', val:ip, max:30, status:ip>=21?'pass':ip>=15?'warn':'fail'},
+    {label:'成果转化', val:tr, max:30, status:tr>=22?'pass':tr>=16?'warn':'fail'},
+    {label:'研发管理', val:mg, max:20, status:mg>=16?'pass':mg>=12?'warn':'fail'},
+    {label:'成长性', val:gr, max:20, status:gr>=10?'pass':gr>0?'warn':'fail'},
+    {label:'总分', val:total, max:100, status:total>=71?'pass':total>=60?'warn':'fail'}
+  ];
+
+  grid.innerHTML = items.map(i => {
+    const cls = i.status === 'pass' ? 'pass' : i.status === 'warn' ? 'warn' : 'fail';
+    const icon = i.status === 'pass' ? '✅' : i.status === 'warn' ? '⚠' : '❌';
+    return `<div class="result-card ${cls}">
+      <div class="card-title">${icon} ${i.label}</div>
+      <div class="card-value">${i.val}<span style="font-size:14px;font-weight:400;color:var(--gray-400);"> / ${i.max}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== 倒推表 ====================
+function calcRevTable() {
+  const na1 = parseFloat(document.getElementById('na1').value);
+  const na2 = parseFloat(document.getElementById('na2').value);
+  const sr1 = parseFloat(document.getElementById('sr1').value);
+  const sr2 = parseFloat(document.getElementById('sr2').value);
+  const rates = [0.35, 0.25, 0.15, 0.05];
+  const naIds = ['rNa10','rNa8','rNa6','rNa4'];
+  const srIds = ['rSr10','rSr8','rSr6','rSr4'];
+
+  for (let i = 0; i < 4; i++) {
+    if (na1 && na2 && na1 > 0 && na2 > 0) {
+      const naTarget = Math.ceil(na2 * (2 + 2*rates[i] - na2/na1));
+      document.getElementById(naIds[i]).textContent = '≥ ' + naTarget.toLocaleString() + ' 万';
+      document.getElementById(naIds[i]).style.color = i === 0 ? 'var(--green)' : 'var(--gray-800)';
+    } else {
+      document.getElementById(naIds[i]).textContent = '--';
+      document.getElementById(naIds[i]).style.color = 'var(--gray-400)';
+    }
+    if (sr1 && sr2 && sr1 > 0 && sr2 > 0) {
+      const srTarget = Math.ceil(sr2 * (2 + 2*rates[i] - sr2/sr1));
+      document.getElementById(srIds[i]).textContent = '≥ ' + srTarget.toLocaleString() + ' 万';
+      document.getElementById(srIds[i]).style.color = i === 0 ? 'var(--green)' : 'var(--gray-800)';
+    } else {
+      document.getElementById(srIds[i]).textContent = '--';
+      document.getElementById(srIds[i]).style.color = 'var(--gray-400)';
+    }
+  }
+}
+
+// ==================== 进度条 ====================
+function updateProgress() {
+  let filled = 0;
+  const f3 = document.getElementById('field3').value;
+  if (f3 && f3 !== '') filled++;
+  const hi = parseFloat(document.getElementById('hiIncome').value);
+  const ti = parseFloat(document.getElementById('totalIncome').value);
+  if (!isNaN(hi) && !isNaN(ti)) filled++;
+  const rd1 = parseFloat(document.getElementById('rd1').value);
+  const rd2 = parseFloat(document.getElementById('rd2').value);
+  const rd3 = parseFloat(document.getElementById('rd3').value);
+  if (!isNaN(rd1) && !isNaN(rd2) && !isNaN(rd3)) filled++;
+  const rds = parseFloat(document.getElementById('rdStaff').value);
+  const ts = parseFloat(document.getElementById('totalStaff').value);
+  if (!isNaN(rds) && !isNaN(ts)) filled++;
+  const ip1 = parseInt(document.getElementById('ip1').value);
+  const ip2 = parseInt(document.getElementById('ip2').value);
+  if (ip1 > 0 || ip2 > 0) filled++;
+  const t1 = parseInt(document.getElementById('tr1').value);
+  if (t1 > 0) filled++;
+
+  const pct = Math.round(filled / 6 * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = filled + '/6 模块完成';
+}
+
+// ==================== 方案管理 ====================
+function getFormData() {
+  return {
+    field1: document.getElementById('field1').value,
+    field2: document.getElementById('field2').value,
+    field3: document.getElementById('field3').value,
+    hiIncome: document.getElementById('hiIncome').value,
+    totalIncome: document.getElementById('totalIncome').value,
+    rd1: document.getElementById('rd1').value, rd2: document.getElementById('rd2').value, rd3: document.getElementById('rd3').value,
+    rdStaff: document.getElementById('rdStaff').value, totalStaff: document.getElementById('totalStaff').value,
+    ip1: document.getElementById('ip1').value, ip2: document.getElementById('ip2').value,
+    ipSource: document.querySelector('input[name="ipSource"]:checked').value,
+    ipAdvance: document.getElementById('ipAdvance').value,
+    ipCore: document.getElementById('ipCore').value,
+    tr1: document.getElementById('tr1').value, tr2: document.getElementById('tr2').value, tr3: document.getElementById('tr3').value,
+    mg1: document.getElementById('mg1').checked, mg2: document.getElementById('mg2').checked,
+    mg3: document.getElementById('mg3').checked, mg4: document.getElementById('mg4').checked,
+    na1: document.getElementById('na1').value, na2: document.getElementById('na2').value, na3: document.getElementById('na3').value,
+    sr1: document.getElementById('sr1').value, sr2: document.getElementById('sr2').value, sr3: document.getElementById('sr3').value,
+  };
+}
+
+function setFormData(data) {
+  for (const [key, value] of Object.entries(data)) {
+    const el = document.getElementById(key);
+    if (!el) continue;
+    if (key === 'ipSource') {
+      const radio = document.querySelector('input[name="ipSource"][value="'+value+'"]');
+      if (radio) radio.checked = true;
+      continue;
+    }
+    if (typeof value === 'boolean') { el.checked = value; }
+    else { el.value = value; }
+  }
+  if (data.field1) { onField1Change(); setTimeout(() => {
+    document.getElementById('field2').value = data.field2 || '';
+    onField2Change(); setTimeout(() => {
+      document.getElementById('field3').value = data.field3 || '';
+      updateAll();
+    }, 50);
+  }, 50); }
+  updateAll();
+}
+
+function saveScheme() {
+  const name = document.getElementById('schemeName').value.trim();
+  if (!name) { alert('请输入方案名称'); return; }
+  const schemes = JSON.parse(localStorage.getItem('hitechSchemesV2') || '{}');
+  schemes[name] = getFormData();
+  localStorage.setItem('hitechSchemesV2', JSON.stringify(schemes));
+  updateSchemeList();
+  document.getElementById('schemeSelect').value = name;
+  alert('方案「'+name+'」已保存');
+}
+
+function loadScheme() {
+  const name = document.getElementById('schemeSelect').value;
+  if (!name) return;
+  const schemes = JSON.parse(localStorage.getItem('hitechSchemesV2') || '{}');
+  if (schemes[name]) {
+    document.getElementById('schemeName').value = name;
+    setFormData(schemes[name]);
+  }
+}
+
+function deleteScheme() {
+  const name = document.getElementById('schemeSelect').value;
+  if (!name) return;
+  if (!confirm('确认删除方案「'+name+'」？')) return;
+  const schemes = JSON.parse(localStorage.getItem('hitechSchemesV2') || '{}');
+  delete schemes[name];
+  localStorage.setItem('hitechSchemesV2', JSON.stringify(schemes));
+  document.getElementById('schemeName').value = '';
+  updateSchemeList();
+}
+
+function updateSchemeList() {
+  const select = document.getElementById('schemeSelect');
+  const cur = select.value;
+  const schemes = JSON.parse(localStorage.getItem('hitechSchemesV2') || '{}');
+  select.innerHTML = '<option value="">-- 选择已保存方案 --</option>';
+  for (const name of Object.keys(schemes).sort()) {
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    select.appendChild(opt);
+  }
+  if (cur) select.value = cur;
+}
+
+function autoSave() {
+  localStorage.setItem('hitechAutoSaveV2', JSON.stringify(getFormData()));
+}
+function loadAutoSave() {
+  const data = localStorage.getItem('hitechAutoSaveV2');
+  if (data) {
+    try { setFormData(JSON.parse(data)); } catch(e) {}
+  }
+}
+
+function scrollToTop() {
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
